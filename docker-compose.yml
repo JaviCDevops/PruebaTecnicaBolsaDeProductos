@@ -1,0 +1,59 @@
+services:
+  app:
+    build:
+      context: ./laravel-app
+      dockerfile: Dockerfile
+    container_name: laravel-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./laravel-app/.env
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: documents_db
+      DB_USERNAME: laravel_user
+      DB_PASSWORD: laravel_secret
+      PYTHON_SERVICE_URL: http://python-service:8000
+    volumes:
+      - ./laravel-app:/var/www/html
+      - /var/www/html/vendor
+    depends_on:
+      - db
+      - python-service
+    networks:
+      - app-network
+
+  db:
+    image: postgres:15-alpine
+    container_name: laravel-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: documents_db
+      POSTGRES_USER: laravel_user
+      POSTGRES_PASSWORD: laravel_secret
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  python-service:
+    build:
+      context: ./python-service
+      dockerfile: Dockerfile
+    container_name: watermark-service
+    restart: unless-stopped
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

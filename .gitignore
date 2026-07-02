@@ -1,0 +1,24 @@
+# Entorno y dependencias
+.env
+.env.backup
+.env.production
+/vendor
+/node_modules
+
+# Caché y logs
+*.log
+.phpunit.result.cache
+.phpunit.cache
+
+# IDEs y sistemas operativos
+.DS_Store
+Thumbs.db
+.idea
+.vscode
+.fleet
+.nova
+.zed
+
+# Archivos temporales
+*.tmp
+nul
